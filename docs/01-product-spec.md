@@ -2,7 +2,7 @@
 
 **Author:** Lia Seo
 **Status:** Draft. Based on desk research, not yet validated with users.
-**Last updated:** December 22, 2026
+**Last updated:** December 23, 2026
 
 **Contents:** [Overview](#1-overview) · [Problem and evidence](#2-problem-and-evidence) · [Existing options](#3-existing-options) · [Scope and success](#4-scope-and-success) · [Requirements by user](#5-requirements-by-user) · [Matching](#6-matching) · [Prioritization](#7-prioritization) · [Risks and assumptions](#8-risks-and-assumptions) · [After the first version](#9-questions-to-tackle-after-the-first-version) · [Sources](#sources)
 
@@ -60,6 +60,8 @@ These surveys are small and local, so they suggest patterns rather than prove th
 | Unopened shelf-stable food, whole produce, packaged bread | Chilled, frozen, or prepared food |
 | Volunteers from partner organizations, new driver sign-ups, staff pickup, donor drop-off | Paid drivers |
 | Installable website (PWA), designed for computers first and usable on phones | Native apps, live GPS, payments |
+| Calling or texting during a trip, using the phone's own apps | In-app chat |
+| Trip history and totals for drivers | Volunteer hours letters |
 
 **Main metric: completed donations per week,** counted only when the recipient confirms delivery.
 
@@ -74,7 +76,7 @@ Targets are starting guesses to revise with real usage.
 
 ## 5. Requirements by user
 
-Everything here is in the first version. Each ID can become a GitHub issue.
+Everything here is in the first version. Each ID can become a GitHub issue. [Section 5.5](#55-pages) lists the pages each person sees.
 
 ### 5.1 Donor: small restaurant or grocer
 
@@ -93,9 +95,11 @@ Everything here is in the first version. Each ID can become a GitHub issue.
 - [ ] **D8.** Edit or cancel a post until a recipient accepts.
 
 **Hand off and follow up**
-- [ ] **D9.** See who accepted, who is picking up, and when.
+- [ ] **D9.** See donations in progress, including who accepted, who is picking up, and when.
 - [ ] **D10.** Get notified by push and email on acceptance, pickup, and delivery.
 - [ ] **D11.** If no one can take the food, find out right away and see other options, including inviting a local organization.
+- [ ] **D12.** See total pounds donated, and a list of past donations.
+- [ ] **D13.** Call or text the driver while a trip is active.
 
 **Size guide**
 
@@ -127,7 +131,7 @@ Examples assume typical package weights: soup can 1.1 lb, #10 can 7 lb, apple 0.
 
 **Accept food**
 - [ ] **R9.** Get offers by push notification, by email, and in the app, showing food, amount, distance, and pickup window.
-- [ ] **R10.** Accept or decline. Accepting holds the top of the size range (75 lb for medium), and canceling releases it.
+- [ ] **R10.** Accept or decline. The Offers page lists open offers only. Accepting holds the top of the size range (75 lb for medium), and canceling releases it.
 
 **Arrange pickup**
 - [ ] **R11.** Choose who brings the food: own staff, own volunteers, any approved driver nearby, or the donor if drop-off is offered.
@@ -136,6 +140,8 @@ Examples assume typical package weights: soup can 1.1 lb, #10 can 7 lb, apple 0.
 **Receive food**
 - [ ] **R13.** Confirm delivery and about how much arrived. An estimate is fine, and any unused room is given back.
 - [ ] **R14.** Report a problem, such as unusable food or a missed delivery.
+- [ ] **R15.** See deliveries in progress first, with past deliveries below. Confirming a delivery opens from one in progress.
+- [ ] **R16.** Call or text the driver while a trip is active.
 
 ### 5.3 Driver: volunteer
 
@@ -160,11 +166,17 @@ There are two ways to become a driver. After joining, both types complete trips 
 
 #### Both: complete a trip
 - [ ] **V8.** See the general area, distance, amount, and time window before claiming.
-- [ ] **V9.** Claim a pickup. Only one driver can claim each one.
-- [ ] **V10.** See the exact address, contact, and instructions only after claiming.
+- [ ] **V9.** Claim a pickup. Only one driver can claim each one, and a driver can have only one active trip.
+- [ ] **V10.** See the exact addresses, contacts, and instructions only after claiming, and only until the trip ends.
 - [ ] **V11.** Release a pickup if plans change, which reopens it and alerts the recipient.
-- [ ] **V12.** Mark the food as picked up, then as dropped off.
+- [ ] **V12.** Mark the food as picked up, then as dropped off. Dropping off ends the trip.
 - [ ] **V13.** Report a problem at pickup, such as a closed business or missing food.
+- [ ] **V14.** See the active trip on one page. When there isn't one, it says: "No trip right now. Visit Find trips to look for one."
+- [ ] **V15.** Call or text the donor and the recipient while the trip is active.
+
+#### Both: after a trip
+- [ ] **V16.** See past trips, with total trips, estimated miles, estimated hours, and pounds delivered.
+- [ ] **V17.** Update their own details, such as phone number, vehicle, and availability.
 
 ### 5.4 Admin: PlateForward team
 
@@ -175,6 +187,31 @@ There are two ways to become a driver. After joining, both types complete trips 
 - [ ] **A3.** Review and approve or reject new drivers before their first pickup.
 - [ ] **A4.** View reported problems and suspend an account.
 - [ ] **A5.** See the metrics in section 4, by area.
+
+### 5.5 Pages
+
+| Person | Links in the header |
+|---|---|
+| Donor | Post food, Donations, Profile |
+| Recipient | Offers, Deliveries, Volunteers, Profile |
+| Driver | Find trips, Current trip, Past trips, Profile |
+| Admin | Approvals, Problems, Metrics |
+
+| Page | What it shows, from top to bottom |
+|---|---|
+| **Donations** (donor) | Donations in progress, total pounds donated, then past donations |
+| **Offers** (recipient) | Open offers only |
+| **Deliveries** (recipient) | Deliveries in progress, then past deliveries. Choosing who picks up and confirming delivery both open from one in progress |
+| **Find trips** (driver) | Trips the driver can claim |
+| **Current trip** (driver) | The one active trip, or the message in V14 |
+| **Past trips** (driver) | Total trips, estimated miles, estimated hours, and pounds delivered, then the list of trips |
+
+**How totals are counted**
+- **Pounds** are what the recipient said arrived, so they count only after delivery is confirmed.
+- **Trips, miles, and hours** also count only after delivery is confirmed. Until then, a dropped-off trip is listed as "Waiting for confirmation."
+- **Miles** are the straight-line distance from pickup to drop-off. **Hours** are the time between marking the food picked up and dropped off. Neither includes getting to the pickup, so both are shown as "about."
+
+**Wireframes** are in [`docs/wireframes`](wireframes). They were drawn before this list, so follow the list where names differ: "Pickups" is now Deliveries, "Available pickups" is Find trips, "My trips" is split into Current trip and Past trips, and "Food and capacity" is part of Profile.
 
 ## 6. Matching
 
@@ -206,15 +243,19 @@ Clear rules make each match easy to explain, and there's no data yet to train a 
 | Donation posting | 5 | 2 | 2.5 | **First** |
 | Status and confirmation | 4 | 2 | 2.0 | **First** |
 | Push notifications | 4 | 2 | 2.0 | **First** |
+| Call or text during a trip | 4 | 2 | 2.0 | **First** |
 | Accounts and approval | 5 | 3 | 1.7 | **First** |
 | Pickup with invited volunteers | 5 | 3 | 1.7 | **First** |
+| Past activity and totals | 3 | 2 | 1.5 | **First** |
 | Matching and offers | 5 | 4 | 1.3 | **First** |
 | Open driver sign-up | 4 | 4 | 1.0 | **First** |
 | Repeat a past donation | 3 | 2 | 1.5 | Next |
 | Text message alerts | 3 | 2 | 1.5 | Next |
-| Donation history and export | 3 | 2 | 1.5 | Next |
+| Donation export | 3 | 2 | 1.5 | Next |
 | Chilled and frozen food | 4 | 4 | 1.0 | Next |
+| Volunteer hours letter, confirmed by the recipient organization | 2 | 2 | 1.0 | Next |
 | Splitting large donations | 3 | 4 | 0.8 | Next |
+| In-app chat | 2 | 4 | 0.5 | Next |
 | Prepared hot food | 3 | 5 | 0.6 | Later |
 | Live driver map | 2 | 5 | 0.4 | Later |
 | Native mobile apps | 2 | 5 | 0.4 | Later |
@@ -224,6 +265,7 @@ Clear rules make each match easy to explain, and there's no data yet to train a 
 - **Open driver sign-up** is in the first version despite its effort because transportation is a major barrier, and not every organization has volunteers who drive. Approval before the first pickup helps protect trust.
 - **Push notifications** are in the first version because recipients have only 30 minutes to respond. Email is the backup, since iPhone users must add the site to their home screen before push works.
 - **Chilled food** waits for safety and simplicity, though this may exclude a lot of restaurant surplus. It's the cut I'm least sure about.
+- **In-app chat** waits because calling or texting covers urgent questions during a trip with much less to build.
 
 ## 8. Risks and assumptions
 
@@ -233,6 +275,7 @@ Clear rules make each match easy to explain, and there's no data yet to train a 
 | Unsafe or unusable food | Limit food types, require donor confirmation, and allow problem reports |
 | Driver no-shows | Alerts, released pickups, and staff pickup as a backup |
 | New drivers are unknown to recipients | Require approval, let recipients choose who can drive, and suspend accounts when needed |
+| Phone numbers are shared during a trip | Show them only while the trip is active, and tell people before they join. The site can't remove a number from someone's call history |
 | Driver safety and accident coverage | Get legal and insurance advice before real drivers use the site |
 
 **Assumptions to test**
