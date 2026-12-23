@@ -53,42 +53,51 @@ flowchart LR
 erDiagram
     ORGANIZATIONS ||--|| ORGANIZATION_CONTACTS : has
     ORGANIZATIONS ||--o| RECIPIENT_SETTINGS : has
-    ORGANIZATIONS ||--o{ RECEIVING_HOURS : opens
+    ORGANIZATIONS ||--o{ ORGANIZATION_HOURS : opens
+    ORGANIZATIONS ||--o{ ORGANIZATION_REVIEWS : "is checked in"
+    ORGANIZATIONS ||--o{ INVITATIONS : shares
     ORGANIZATIONS ||--o{ MEMBERSHIPS : includes
     PROFILES ||--o{ MEMBERSHIPS : joins
     PROFILES ||--o| DRIVERS : "can be"
     ORGANIZATIONS ||--o{ DONATIONS : posts
     DONATIONS ||--o{ OFFERS : "is offered as"
     ORGANIZATIONS ||--o{ OFFERS : receives
-    DONATIONS ||--o| CAPACITY_HOLDS : reserves
-    DONATIONS ||--o| PICKUPS : needs
+    DONATIONS ||--o{ CAPACITY_HOLDS : reserves
+    DONATIONS ||--o{ PICKUPS : needs
     DRIVERS ||--o{ PICKUPS : claims
     DONATIONS ||--o{ PROBLEM_REPORTS : "may have"
     DONATIONS ||--o{ STATUS_EVENTS : logs
+    PROFILES ||--o{ NOTIFICATIONS : gets
+    PROFILES ||--o{ PUSH_SUBSCRIPTIONS : "is reached on"
 ```
 
 | Table | Key fields |
 |---|---|
-| `organizations` | type (donor or recipient), name, general area, map location, time zone, approval status |
-| `organization_contacts` | exact address, contact name, phone, instructions |
+| `organizations` | type (donor or recipient), name, general area, time zone, approval status (pending, approved, rejected, or suspended) |
+| `organization_contacts` | exact address, exact map location, contact name, phone, instructions |
+| `organization_reviews` | proof of eligibility, how it was checked, decision, reason, reviewer. Private |
 | `recipient_settings` | travel radius, weekly capacity, accepted foods, top needs, paused |
-| `receiving_hours` | weekday, opening time, closing time |
+| `organization_hours` | weekday, opening time, closing time. Pickup hours for donors, receiving hours for recipients |
 | `profiles` | name, phone, admin flag |
 | `memberships` | person, organization, role (staff or volunteer), end date |
-| `drivers` | area, vehicle, requirements confirmed, approval status |
+| `drivers` | area, map location, travel radius, vehicle, availability, requirements confirmed, approval status |
 | `invitations` | organization, scrambled link code, expiry |
-| `donations` | food type, size, most it could weigh, use-by date, pickup window, drop-off possible, status, accepted by |
+| `donations` | food type, size, most it could weigh, use-by date, pickup window, drop-off possible, notes, photo, safety confirmed, status, accepted by |
 | `offers` | donation, recipient, round, score, status, expiry |
-| `capacity_holds` | donation, recipient, week, pounds held, pounds received |
-| `pickups` | method, open to which drivers, driver, times claimed, picked up, and dropped off |
+| `capacity_holds` | donation, recipient, week, pounds held, pounds received, released |
+| `pickups` | recipient, method, open to which drivers, driver, times claimed, picked up, dropped off, and canceled |
 | `problem_reports` | reporter, type, notes, resolved |
 | `status_events` | old status, new status, who, when |
 | `notifications` | recipient, message, channel, sent or failed, attempts |
 | `push_subscriptions` | person, device details |
 
-**Why contacts are a separate table:** Supabase's access rules hide whole rows, not single fields. Splitting out the address lets everyone see that a cafe is "4 miles away" while its street address stays hidden.
+**Why contacts are a separate table:** Supabase's access rules hide whole rows, not single fields. Splitting out the address lets everyone see that a cafe is "4 miles away" while its street address stays hidden. The exact map location is kept there too, because it gives away the address. The database works out distances and shares only the result.
 
-**How room is calculated:** weekly capacity minus, for each donation that week, the pounds received, or the pounds held if it hasn't arrived. A medium donation holds 75 lb. If 40 lb arrives, 35 lb is given back.
+**One active hold and pickup per donation:** if a recipient cancels and another accepts, the old hold and pickup are marked released or canceled and new ones are added. This keeps the history.
+
+**Invited volunteers** have the driver status "not requested." They can drive for the organization that invited them, but not claim trips open to any approved driver.
+
+**How room is calculated:** weekly capacity minus, for each donation that week, the pounds received, or the pounds held if it hasn't arrived. A medium donation holds 75 lb. If 40 lb arrives, 35 lb is given back. Weeks start on Monday in the recipient's time zone.
 
 ## 4. Donation statuses
 

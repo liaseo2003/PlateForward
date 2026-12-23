@@ -27,8 +27,25 @@ Then open the address it prints, usually http://localhost:5173.
 | `npm run check` | Runs linting, tests, and a build, the same as GitHub does on every push |
 | `npm run test:watch` | Reruns tests as you edit |
 
-No settings are needed yet. Once Supabase is connected, copy `.env.example` to `.env` and fill it in.
+### Connect to Supabase
+
+1. Copy `.env.example` to `.env`.
+2. In your Supabase project, open **Connect** and copy the project URL and publishable key into `.env`. Paste only the values, not the setting names.
+
+Never put a secret or `service_role` key in `.env`. Anything starting with `VITE_` is public.
+
+### Change the database
+
+Database changes are files in `supabase/migrations`. Don't edit tables in the Supabase dashboard.
+
+| Command | What it does |
+|---|---|
+| `npx supabase login` | Signs in, once per computer |
+| `npx supabase link --project-ref YOUR_PROJECT_REF` | Chooses which project to use, once per copy of the repo |
+| `npx supabase migration new short_name` | Creates an empty migration file |
+| `npx supabase db push --dry-run --remote` | Previews changes without making them |
+| `npx supabase db push --remote` | Changes the live database |
 
 ## Built with
 
-React, TypeScript, and Vite. Supabase and Cloudflare are planned next.
+React, TypeScript, Vite, and Supabase. Cloudflare is planned next.
