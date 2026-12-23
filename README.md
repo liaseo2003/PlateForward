@@ -2,6 +2,8 @@
 
 PlateForward matches surplus food from small restaurants and grocers with nearby pantries, meal programs, and food banks that can use it.
 
+**Live site:** https://plateforward.liaseo2003.workers.dev
+
 **Status:** early development. This is a portfolio project and isn't handling real donations yet.
 
 ## Docs
