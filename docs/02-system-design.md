@@ -2,7 +2,7 @@
 
 **Author:** Lia Seo
 **Status:** Draft
-**Last updated:** December 22, 2026
+**Last updated:** December 23, 2026
 **Related:** [Product spec](01-product-spec.md)
 
 **Contents:** [Summary](#1-summary) · [Architecture](#2-architecture) · [Data model](#3-data-model) · [Donation statuses](#4-donation-statuses) · [Main actions](#5-main-actions) · [Matching](#6-matching) · [Timers](#7-timers) · [Privacy and access](#8-privacy-and-access) · [Failures](#9-when-things-fail) · [Growth](#10-growth)
@@ -57,6 +57,7 @@ erDiagram
     ORGANIZATIONS ||--o{ ORGANIZATION_REVIEWS : "is checked in"
     ORGANIZATIONS ||--o{ INVITATIONS : shares
     ORGANIZATIONS ||--o{ MEMBERSHIPS : includes
+    PROFILES ||--o| PROFILE_CONTACTS : has
     PROFILES ||--o{ MEMBERSHIPS : joins
     PROFILES ||--o| DRIVERS : "can be"
     ORGANIZATIONS ||--o{ DONATIONS : posts
@@ -78,22 +79,39 @@ erDiagram
 | `organization_reviews` | proof of eligibility, how it was checked, decision, reason, reviewer. Private |
 | `recipient_settings` | travel radius, weekly capacity, accepted foods, top needs, paused |
 | `organization_hours` | weekday, opening time, closing time. Pickup hours for donors, receiving hours for recipients |
-| `profiles` | name, phone, admin flag |
+| `profiles` | name, admin flag |
+| `profile_contacts` | phone. Private |
 | `memberships` | person, organization, role (staff or volunteer), end date |
 | `drivers` | area, map location, travel radius, vehicle, availability, requirements confirmed, approval status |
 | `invitations` | organization, scrambled link code, expiry |
 | `donations` | food type, size, most it could weigh, use-by date, pickup window, drop-off possible, notes, photo, safety confirmed, status, accepted by |
 | `offers` | donation, recipient, round, score, status, expiry |
 | `capacity_holds` | donation, recipient, week, pounds held, pounds received, released |
-| `pickups` | recipient, method, open to which drivers, driver, times claimed, picked up, dropped off, and canceled |
+| `pickups` | recipient, method, open to which drivers, driver, times claimed, picked up, dropped off, and canceled, estimated miles |
 | `problem_reports` | reporter, type, notes, resolved |
 | `status_events` | old status, new status, who, when |
 | `notifications` | recipient, message, channel, sent or failed, attempts |
 | `push_subscriptions` | person, device details |
 
-**Why contacts are a separate table:** Supabase's access rules hide whole rows, not single fields. Splitting out the address lets everyone see that a cafe is "4 miles away" while its street address stays hidden. The exact map location is kept there too, because it gives away the address. The database works out distances and shares only the result.
+**Why contacts are a separate table:** Supabase's access rules hide whole rows, not single fields. Splitting out the address lets everyone see that a cafe is "4 miles away" while its street address stays hidden. The exact map location is kept there too, because it gives away the address. The database works out distances and shares only the result. A person's phone number is separate from their name for the same reason: a recipient can still see who delivered the food after the number is hidden.
 
 **One active hold and pickup per donation:** if a recipient cancels and another accepts, the old hold and pickup are marked released or canceled and new ones are added. This keeps the history.
+
+**One active trip per driver:** a trip is active from when a driver claims it until it is dropped off, released, canceled, or expired. The database refuses a second active trip, even if a driver claims two at the same moment. Waiting for the recipient to confirm doesn't keep a trip active, so a slow reply never blocks a driver.
+
+**How totals are calculated:** pounds come from `capacity_holds`, using the amount the recipient confirmed. Hours are the time from picked up to dropped off. Miles are the straight-line distance from donor to recipient, saved when the trip is claimed so that history stays the same if an address changes later. Driver totals include only trips whose donation was delivered.
+
+**What a driver sees before claiming:** three estimates, all shown as "about."
+
+| Estimate | How it's worked out |
+|---|---|
+| Distance to the donor | Straight line from the driver's current location to the donor's approximate location |
+| Trip distance | Straight line from donor to recipient |
+| Trip time | Trip distance at 20 miles an hour, rounded up to 5 minutes. For example, 4 miles is about 15 minutes. The speed is a starting guess |
+
+The browser asks before sharing the driver's current location. It is used once to work out distances and is never saved or shown to anyone. If the driver says no, the site uses the location saved in their profile, or leaves this distance out if there isn't one.
+
+The donor's location is rounded to an area of roughly half a mile before measuring. Otherwise, someone could check the distance from several places and work out the address.
 
 **Invited volunteers** have the driver status "not requested." They can drive for the organization that invited them, but not claim trips open to any approved driver.
 
@@ -135,11 +153,11 @@ Each action is a database function, so its checks and changes succeed or fail to
 | `accept_offer` | Offered recipient | Checks the offer is open and room remains, takes the donation, holds room, closes other offers |
 | `decline_offer` | Offered recipient | Closes that offer. If all have declined, starts the next round |
 | `arrange_pickup` | Accepting recipient | Sets the method and which drivers can claim |
-| `claim_pickup` | Eligible driver | Assigns the trip if it's still open |
+| `claim_pickup` | Eligible driver | Assigns the trip if it's still open and the driver has no other active trip. Saves the estimated miles |
 | `release_pickup` | Assigned driver | Reopens the trip and alerts the recipient |
-| `mark_picked_up`, `mark_dropped_off` | Assigned driver or staff | Records the time and alerts others |
-| `confirm_delivery` | Accepting recipient | Saves pounds received, releases unused room, completes the donation |
-| `cancel_donation` | Donor before acceptance, recipient after | Updates the status and releases any hold |
+| `mark_picked_up`, `mark_dropped_off` | Assigned driver or staff | Records the time and alerts others. Dropping off ends a driver's trip, which hides addresses and phone numbers again |
+| `confirm_delivery` | Accepting recipient | Saves pounds received, releases unused room, completes the donation. If the driver never marked it dropped off, records that too, so the trip ends |
+| `cancel_donation` | Donor before acceptance, recipient after | Updates the status, releases any hold, and ends any trip |
 
 ### When two recipients accept at once
 
@@ -200,7 +218,7 @@ One job runs every minute. Each step is safe to repeat, so a late or doubled run
 | Offer has expired | Close it, and start the next round if none are open |
 | No matches remain | Tell the donor and show other options |
 | No driver 1 hour before the window closes | Alert the recipient once |
-| Pickup window closed with no pickup | Expire the donation and release the hold |
+| Pickup window closed with no pickup | Expire the donation, release the hold, and end any trip |
 | Dropped off but not confirmed after 24 hours | Remind the recipient |
 | Alerts waiting to send | Call the alert function |
 
@@ -209,13 +227,19 @@ One job runs every minute. Each step is safe to repeat, so a late or doubled run
 | Information | Who can see it |
 |---|---|
 | Donation details and general area | Donor, offered recipients, eligible drivers |
-| Donor's address and phone | Donor, accepting recipient, assigned driver |
-| Recipient's address and phone | Recipient, assigned driver, and the donor if dropping off |
-| Driver's name and phone | Driver, donor and recipient on that trip |
+| Donor's name | Donor, offered recipients, and the assigned driver, including after the trip |
+| Recipient's name | Recipient, the donor once accepted, and the assigned driver, including after the trip |
+| Donor's address and phone | Donor, accepting recipient, and the assigned driver while the trip is active |
+| Recipient's address and phone | Recipient, the assigned driver while the trip is active, and the donor if dropping off |
+| Driver's name | Driver, and the donor and recipient on that trip, including afterward |
+| Driver's current location | Nobody. Used once for distance and not saved |
+| Driver's phone | Driver, and the donor and recipient while the trip is active |
 | Match scores | Admins only |
 | Everything | Admins |
 
-- Access to contact details ends when a trip is complete, canceled, or released.
+- A driver's access to contact details, and others' access to the driver's phone, ends when the trip is dropped off, released, canceled, or expired. For staff pickup and donor drop-off, access ends when the donation is delivered, canceled, or expired.
+- Call and text buttons open the phone's own apps, so nothing is sent through PlateForward. Both people see each other's real number, and hiding it later can't remove it from a call history. People are told this before they give a number.
+- Past trips show names and general areas, never exact addresses or phone numbers.
 - Rules are enforced in the database, not by hiding buttons on the website.
 - Status changes happen only through the actions in section 5, never by editing a record directly.
 - Secret keys stay in Supabase, never in the website code or GitHub.
