@@ -101,6 +101,18 @@ erDiagram
 
 **How totals are calculated:** pounds come from `capacity_holds`, using the amount the recipient confirmed. Hours are the time from picked up to dropped off. Miles are the straight-line distance from donor to recipient, saved when the trip is claimed so that history stays the same if an address changes later. Driver totals include only trips whose donation was delivered.
 
+**What a driver sees before claiming:** three estimates, all shown as "about."
+
+| Estimate | How it's worked out |
+|---|---|
+| Distance to the donor | Straight line from the driver's current location to the donor's approximate location |
+| Trip distance | Straight line from donor to recipient |
+| Trip time | Trip distance at 20 miles an hour, rounded up to 5 minutes. For example, 4 miles is about 15 minutes. The speed is a starting guess |
+
+The browser asks before sharing the driver's current location. It is used once to work out distances and is never saved or shown to anyone. If the driver says no, the site uses the location saved in their profile, or leaves this distance out if there isn't one.
+
+The donor's location is rounded to an area of roughly half a mile before measuring. Otherwise, someone could check the distance from several places and work out the address.
+
 **Invited volunteers** have the driver status "not requested." They can drive for the organization that invited them, but not claim trips open to any approved driver.
 
 **How room is calculated:** weekly capacity minus, for each donation that week, the pounds received, or the pounds held if it hasn't arrived. A medium donation holds 75 lb. If 40 lb arrives, 35 lb is given back. Weeks start on Monday in the recipient's time zone.
@@ -215,9 +227,12 @@ One job runs every minute. Each step is safe to repeat, so a late or doubled run
 | Information | Who can see it |
 |---|---|
 | Donation details and general area | Donor, offered recipients, eligible drivers |
+| Donor's name | Donor, offered recipients, and the assigned driver, including after the trip |
+| Recipient's name | Recipient, the donor once accepted, and the assigned driver, including after the trip |
 | Donor's address and phone | Donor, accepting recipient, and the assigned driver while the trip is active |
 | Recipient's address and phone | Recipient, the assigned driver while the trip is active, and the donor if dropping off |
 | Driver's name | Driver, and the donor and recipient on that trip, including afterward |
+| Driver's current location | Nobody. Used once for distance and not saved |
 | Driver's phone | Driver, and the donor and recipient while the trip is active |
 | Match scores | Admins only |
 | Everything | Admins |

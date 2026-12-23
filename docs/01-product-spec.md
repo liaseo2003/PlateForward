@@ -165,9 +165,9 @@ There are two ways to become a driver. After joining, both types complete trips 
 - [ ] **V7.** See nearby pickups that recipients have opened to any approved driver.
 
 #### Both: complete a trip
-- [ ] **V8.** See the general area, distance, amount, and time window before claiming.
+- [ ] **V8.** Before claiming, see the general areas, amount, time window, about how far the donor is from where the driver is now, and the estimated distance and time from donor to recipient. Business names stay hidden.
 - [ ] **V9.** Claim a pickup. Only one driver can claim each one, and a driver can have only one active trip.
-- [ ] **V10.** See the exact addresses, contacts, and instructions only after claiming, and only until the trip ends.
+- [ ] **V10.** After claiming, see the names, exact addresses, contacts, and instructions for pickup and drop-off. Addresses and contacts are hidden again when the trip ends.
 - [ ] **V11.** Release a pickup if plans change, which reopens it and alerts the recipient.
 - [ ] **V12.** Mark the food as picked up, then as dropped off. Dropping off ends the trip.
 - [ ] **V13.** Report a problem at pickup, such as a closed business or missing food.
@@ -202,7 +202,7 @@ There are two ways to become a driver. After joining, both types complete trips 
 | **Donations** (donor) | Donations in progress, total pounds donated, then past donations |
 | **Offers** (recipient) | Open offers only |
 | **Deliveries** (recipient) | Deliveries in progress, then past deliveries. Choosing who picks up and confirming delivery both open from one in progress |
-| **Find trips** (driver) | Trips the driver can claim |
+| **Find trips** (driver) | Trips the driver can claim, with the details in V8 |
 | **Current trip** (driver) | The one active trip, or the message in V14 |
 | **Past trips** (driver) | Total trips, estimated miles, estimated hours, and pounds delivered, then the list of trips |
 
@@ -211,7 +211,7 @@ There are two ways to become a driver. After joining, both types complete trips 
 - **Trips, miles, and hours** also count only after delivery is confirmed. Until then, a dropped-off trip is listed as "Waiting for confirmation."
 - **Miles** are the straight-line distance from pickup to drop-off. **Hours** are the time between marking the food picked up and dropped off. Neither includes getting to the pickup, so both are shown as "about."
 
-**Wireframes** are in [`docs/wireframes`](wireframes). They were drawn before this list, so follow the list where names differ: "Pickups" is now Deliveries, "Available pickups" is Find trips, "My trips" is split into Current trip and Past trips, and "Food and capacity" is part of Profile.
+**Wireframes** are in [`docs/wireframes`](wireframes). They were drawn before this list, so follow the list where names differ: "Pickups" is now Deliveries, "Available pickups" is Find trips, "My trips" is split into Current trip and Past trips, and "Food and capacity" is part of Profile. The driver wireframe also shows business names before claiming and a map; names now appear only after claiming, and the map is not in the first version.
 
 ## 6. Matching
 
