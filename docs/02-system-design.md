@@ -113,7 +113,18 @@ The browser asks before sharing the driver's current location. It is used once t
 
 The donor's location is rounded to an area of roughly half a mile before measuring. Otherwise, someone could check the distance from several places and work out the address.
 
-**Invited volunteers** have the driver status "not requested." They can drive for the organization that invited them, but not claim trips open to any approved driver.
+**Who can claim a trip:** a driver counts as approved in either of two ways:
+- **PlateForward approved them,** after they signed up on their own.
+- **An approved organization invited them,** and that membership is still active. Their driver status stays "not requested," because PlateForward hasn't reviewed them.
+
+| Trip is open to | Who can see and claim it |
+|---|---|
+| Any approved driver | Approved drivers nearby, whichever way they joined |
+| Own volunteers | Active volunteers of the accepting recipient, at any distance |
+
+A driver who was rejected or suspended can't claim any trip, even with an invitation. If an organization ends someone's membership, they can't claim new trips unless PlateForward approves them or another organization has invited them.
+
+"Nearby" means the donor is within 10 miles of the driver's current location, or of their saved location if they don't share it. Drivers can change the distance in their profile. Ten miles is a starting guess.
 
 **How room is calculated:** weekly capacity minus, for each donation that week, the pounds received, or the pounds held if it hasn't arrived. A medium donation holds 75 lb. If 40 lb arrives, 35 lb is given back. Weeks start on Monday in the recipient's time zone.
 
@@ -153,7 +164,7 @@ Each action is a database function, so its checks and changes succeed or fail to
 | `accept_offer` | Offered recipient | Checks the offer is open and room remains, takes the donation, holds room, closes other offers |
 | `decline_offer` | Offered recipient | Closes that offer. If all have declined, starts the next round |
 | `arrange_pickup` | Accepting recipient | Sets the method and which drivers can claim |
-| `claim_pickup` | Eligible driver | Assigns the trip if it's still open and the driver has no other active trip. Saves the estimated miles |
+| `claim_pickup` | Driver who can claim it (see section 3) | Assigns the trip if it's still open and the driver has no other active trip. Saves the estimated miles |
 | `release_pickup` | Assigned driver | Reopens the trip and alerts the recipient |
 | `mark_picked_up`, `mark_dropped_off` | Assigned driver or staff | Records the time and alerts others. Dropping off ends a driver's trip, which hides addresses and phone numbers again |
 | `confirm_delivery` | Accepting recipient | Saves pounds received, releases unused room, completes the donation. If the driver never marked it dropped off, records that too, so the trip ends |

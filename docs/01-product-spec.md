@@ -127,14 +127,14 @@ Examples assume typical package weights: soup can 1.1 lb, #10 can 7 lb, apple 0.
 *PlateForward partners with food banks and pantries that may already have volunteers delivering food.*
 - [ ] **R6.** Invite existing delivery volunteers to join as drivers by sharing a link. Each volunteer chooses whether to join.
 - [ ] **R7.** See which volunteers have joined.
-- [ ] **R8.** End a volunteer's access when they no longer help the organization.
+- [ ] **R8.** End a volunteer's access when they no longer help the organization. They then need PlateForward approval, or another organization's invitation, to claim more trips.
 
 **Accept food**
 - [ ] **R9.** Get offers by push notification, by email, and in the app, showing food, amount, distance, and pickup window.
 - [ ] **R10.** Accept or decline. The Offers page lists open offers only. Accepting holds the top of the size range (75 lb for medium), and canceling releases it.
 
 **Arrange pickup**
-- [ ] **R11.** Choose who brings the food: own staff, own volunteers, any approved driver nearby, or the donor if drop-off is offered.
+- [ ] **R11.** Choose who brings the food: own staff, own volunteers only, any approved driver nearby, or the donor if drop-off is offered. "Any approved driver" includes volunteers invited by other organizations.
 - [ ] **R12.** Get an alert if no driver has claimed the pickup 1 hour before the window closes, with the option to switch to another choice.
 
 **Receive food**
@@ -154,7 +154,7 @@ There are two ways to become a driver. After joining, both types complete trips 
 *Already volunteers with a partner food bank, pantry, or meal program.*
 - [ ] **V1.** Join through the organization's invitation link with name and phone number, and confirm the same driver requirements as V5.
 - [ ] **V2.** Start without separate PlateForward approval, because the organization already knows them.
-- [ ] **V3.** See open pickups for that organization.
+- [ ] **V3.** See and claim any nearby trip open to approved drivers, from any recipient, plus trips their own organization keeps for its volunteers.
 
 #### B. New driver
 
@@ -162,7 +162,7 @@ There are two ways to become a driver. After joining, both types complete trips 
 - [ ] **V4.** Sign up with name, contact details, area, vehicle type, and availability.
 - [ ] **V5.** Confirm they are 18 or older with a valid license and car insurance, and agree to the food safety and conduct rules.
 - [ ] **V6.** See approval status, and get an email once approved. Pickups can't be claimed before then.
-- [ ] **V7.** See nearby pickups that recipients have opened to any approved driver.
+- [ ] **V7.** Once approved, see and claim any nearby trip open to approved drivers.
 
 #### Both: complete a trip
 - [ ] **V8.** Before claiming, see the general areas, amount, time window, about how far the donor is from where the driver is now, and the estimated distance and time from donor to recipient. Business names stay hidden.
@@ -276,7 +276,7 @@ Clear rules make each match easy to explain, and there's no data yet to train a 
 | Users are too spread out to match | Be honest when no one is nearby, prompt local invitations, and track results by area |
 | Unsafe or unusable food | Limit food types, require donor confirmation, and allow problem reports |
 | Driver no-shows | Alerts, released pickups, and staff pickup as a backup |
-| New drivers are unknown to recipients | Require approval, let recipients choose who can drive, and suspend accounts when needed |
+| A recipient may not know the driver | Every driver is either approved by PlateForward or invited by an approved organization. Recipients can keep a trip for their own volunteers, and accounts can be suspended |
 | Phone numbers are shared during a trip | Show them only while the trip is active, and tell people before they join. The site can't remove a number from someone's call history |
 | Driver safety and accident coverage | Get legal and insurance advice before real drivers use the site |
 
@@ -298,7 +298,7 @@ Clear rules make each match easy to explain, and there's no data yet to train a 
 
 **Drivers**
 - Which group completes more trips: invited volunteers or new drivers?
-- Should invited volunteers be able to pick up for other organizations too?
+- Is an organization's invitation enough of a check for volunteers who also drive for others?
 
 **Growth**
 - Which areas have enough donors, recipients, and drivers to match reliably?
