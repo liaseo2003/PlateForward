@@ -524,6 +524,7 @@ export type Database = {
           donation_id: string
           driver_id: string | null
           dropped_off_at: string | null
+          estimated_miles: number | null
           id: string
           method: Database["public"]["Enums"]["pickup_method"]
           open_to: Database["public"]["Enums"]["pickup_drivers"] | null
@@ -538,6 +539,7 @@ export type Database = {
           donation_id: string
           driver_id?: string | null
           dropped_off_at?: string | null
+          estimated_miles?: number | null
           id?: string
           method: Database["public"]["Enums"]["pickup_method"]
           open_to?: Database["public"]["Enums"]["pickup_drivers"] | null
@@ -551,6 +553,7 @@ export type Database = {
           donation_id?: string
           driver_id?: string | null
           dropped_off_at?: string | null
+          estimated_miles?: number | null
           id?: string
           method?: Database["public"]["Enums"]["pickup_method"]
           open_to?: Database["public"]["Enums"]["pickup_drivers"] | null
@@ -627,13 +630,36 @@ export type Database = {
           },
         ]
       }
+      profile_contacts: {
+        Row: {
+          phone: string
+          profile_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          phone: string
+          profile_id: string
+        }
+        Update: {
+          phone?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_contacts_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
           full_name: string
           id: string
           is_admin: boolean
-          phone: string | null
         }
         ComputedFields: never
         Insert: {
@@ -641,14 +667,12 @@ export type Database = {
           full_name: string
           id: string
           is_admin?: boolean
-          phone?: string | null
         }
         Update: {
           created_at?: string
           full_name?: string
           id?: string
           is_admin?: boolean
-          phone?: string | null
         }
         Relationships: []
       }
