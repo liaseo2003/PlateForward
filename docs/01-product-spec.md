@@ -190,12 +190,14 @@ There are two ways to become a driver. After joining, both types complete trips 
 
 ### 5.5 Pages
 
-| Person | Links in the header |
-|---|---|
-| Donor | Post food, Donations, Profile |
-| Recipient | Offers, Deliveries, Volunteers, Profile |
-| Driver | Find trips, Current trip, Past trips, Profile |
-| Admin | Approvals, Problems, Metrics |
+| Person | Links in the header | Menu under the account name |
+|---|---|---|
+| Donor | Post food, Donations | Profile, Log out |
+| Recipient | Offers, Deliveries, Volunteers | Profile, Log out |
+| Driver | Find trips, Current trip, Past trips | Profile, Log out |
+| Admin | Approvals, Problems, Metrics | Log out |
+
+**Each login has one role.** Someone who works for a recipient and also drives uses two logins, each with its own email address.
 
 | Page | What it shows, from top to bottom |
 |---|---|

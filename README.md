@@ -29,6 +29,10 @@ Then open the address it prints, usually http://localhost:5173.
 | `npm run check` | Runs linting, tests, and a build, the same as GitHub does on every push |
 | `npm run test:watch` | Reruns tests as you edit |
 
+### Preview each role
+
+On your computer, a yellow **Preview as** box in the corner switches between made-up donor, recipient, driver, and admin accounts. It isn't included in the published site.
+
 ### Connect to Supabase
 
 1. Copy `.env.example` to `.env`.
