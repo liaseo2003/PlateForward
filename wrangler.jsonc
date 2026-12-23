@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the project name in Cloudflare.
+  "name": "plateforward",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./dist",
+    // Shows the app for any address, so refreshing a page works.
+    "not_found_handling": "single-page-application"
+  }
+}

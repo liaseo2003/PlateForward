@@ -46,6 +46,12 @@ Database changes are files in `supabase/migrations`. Don't edit tables in the Su
 | `npx supabase db push --dry-run --remote` | Previews changes without making them |
 | `npx supabase db push --remote` | Changes the live database |
 
+## Publishing
+
+Cloudflare publishes the site whenever code is merged to `main`. It runs `npm run check` first, so if a check fails, the last working version stays up.
+
+The two Supabase settings are stored in Cloudflare under **Settings > Build > Build variables and secrets**. The build stops if either is missing.
+
 ## Built with
 
-React, TypeScript, Vite, and Supabase. Cloudflare is planned next.
+React, TypeScript, Vite, Supabase, and Cloudflare.
