@@ -7,7 +7,8 @@ import './index.css'
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')
 
-let app: ReactNode = <App account={null} />
+// Nobody can log in until #5, so there is nothing to log out of yet.
+let app: ReactNode = <App account={null} onLogOut={() => {}} />
 
 // Removed from the published site, because DEV is false there.
 if (import.meta.env.DEV) {

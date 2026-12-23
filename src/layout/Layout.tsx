@@ -3,8 +3,10 @@ import { Outlet, useLocation } from 'react-router'
 import { Header } from './Header.tsx'
 import type { Account } from './navigation.ts'
 
+type Props = { account: Account | null; onLogOut: () => void }
+
 /** The structure every page shares. */
-export function Layout({ account }: { account: Account | null }) {
+export function Layout({ account, onLogOut }: Props) {
   const { pathname } = useLocation()
   const main = useRef<HTMLElement>(null)
   const lastPathname = useRef(pathname)
@@ -22,7 +24,7 @@ export function Layout({ account }: { account: Account | null }) {
       <a className="skip-link" href="#content">
         Skip to content
       </a>
-      <Header account={account} />
+      <Header account={account} onLogOut={onLogOut} />
       <main id="content" ref={main} tabIndex={-1}>
         <Outlet />
       </main>

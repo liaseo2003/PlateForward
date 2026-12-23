@@ -126,10 +126,54 @@ main:focus {
   font-weight: 600;
 }
 
-.header-account {
+/* Account menu */
+
+.account {
+  position: relative;
+}
+
+.account-name {
+  display: none;
   margin: 0;
   color: var(--text-quiet);
   overflow-wrap: anywhere;
+}
+
+.account-button,
+.account-menu button {
+  border: 0;
+  background: none;
+  color: var(--text-quiet);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-button {
+  padding: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+
+.account-button::after {
+  content: '';
+  display: inline-block;
+  margin-left: 0.5rem;
+  border: 0.3rem solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+  vertical-align: middle;
+}
+
+.account-button:hover,
+.account-button[aria-expanded='true'],
+.account-menu button:hover {
+  color: var(--text);
+}
+
+.header-menu .account-menu a,
+.account-menu button {
+  width: 100%;
+  padding: 0.5rem 1rem;
 }
 
 .menu-button {
@@ -143,6 +187,30 @@ main:focus {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+
+@media (min-width: 48rem) {
+  .header-menu .account-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 1;
+    display: none;
+    min-width: 10rem;
+    padding-block: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--surface);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+  }
+
+  .header-menu .account-menu.is-open {
+    display: block;
+  }
+
+  .header-menu .account-menu a {
+    border-bottom: 0;
+  }
 }
 
 @media (max-width: 47.99rem) {
@@ -163,23 +231,36 @@ main:focus {
     display: block;
   }
 
-  .header-menu a {
+  .header-menu a,
+  .header-menu .account-menu a,
+  .account-menu button {
     display: flex;
     align-items: center;
     min-height: 2.75rem;
     border-bottom: 0;
     border-left: 3px solid transparent;
-    padding-left: 0.75rem;
+    padding: 0.25rem 0.75rem;
   }
 
   .header-menu a[aria-current='page'] {
     border-left-color: var(--text);
   }
 
-  .header-account {
+  /* The main menu is already open here, so show the account links right away. */
+  .account {
     margin-top: 0.5rem;
-    padding: 0.75rem 0 0.25rem 0.75rem;
+    padding-top: 0.5rem;
     border-top: 1px solid var(--border);
+  }
+
+  .account-name {
+    display: block;
+    padding: 0.25rem 0.75rem 0.25rem calc(0.75rem + 3px);
+    font-size: 0.875rem;
+  }
+
+  .account-button {
+    display: none;
   }
 }
 

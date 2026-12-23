@@ -6,14 +6,10 @@ import type { Account } from '../layout/navigation.ts'
 // main.tsx loads this file only on your own computer, never on the live site.
 const previews: Record<string, Account | null> = {
   'Logged out': null,
-  Donor: { name: 'Corner Cafe', roles: ['donor'] },
-  Recipient: { name: 'Eastside Pantry', roles: ['recipient'] },
-  Driver: { name: 'Maya', roles: ['driver'] },
-  Admin: { name: 'Alex', roles: ['admin'] },
-  'Recipient and driver': {
-    name: 'Eastside Pantry',
-    roles: ['recipient', 'driver'],
-  },
+  Donor: { name: 'Corner Cafe', role: 'donor' },
+  Recipient: { name: 'Eastside Pantry', role: 'recipient' },
+  Driver: { name: 'Maya', role: 'driver' },
+  Admin: { name: 'Alex', role: 'admin' },
 }
 
 const storageKey = 'preview-account'
@@ -31,7 +27,7 @@ export function PreviewApp() {
 
   return (
     <>
-      <App account={previews[choice]} />
+      <App account={previews[choice]} onLogOut={() => choose('Logged out')} />
       <label className="preview-picker">
         Preview as{' '}
         <select value={choice} onChange={(e) => choose(e.target.value)}>

@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { linksForRoles, type Account } from './navigation.ts'
+import { AccountMenu } from './AccountMenu.tsx'
+import { headerLinks, type Account } from './navigation.ts'
 
-export function Header({ account }: { account: Account | null }) {
+type Props = { account: Account | null; onLogOut: () => void }
+
+export function Header({ account, onLogOut }: Props) {
   const location = useLocation()
   const menuButton = useRef<HTMLButtonElement>(null)
   // Remembers where the menu was opened, so it closes when the page changes.
@@ -40,16 +43,14 @@ export function Header({ account }: { account: Account | null }) {
             >
               <nav aria-label="Main">
                 <ul>
-                  {linksForRoles(account.roles).map(({ label, path }) => (
+                  {headerLinks[account.role].map(({ label, path }) => (
                     <li key={path}>
                       <NavLink to={path}>{label}</NavLink>
                     </li>
                   ))}
                 </ul>
               </nav>
-              <p className="header-account">
-                {account.name} ({account.roles.join(', ')})
-              </p>
+              <AccountMenu account={account} onLogOut={onLogOut} />
             </div>
           </>
         )}

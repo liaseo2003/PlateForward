@@ -1,25 +1,33 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import type { Account, Role } from './layout/navigation.ts'
 
+const logOut = vi.fn()
+
 function open(path: string, account: Account | null = null) {
+  logOut.mockClear()
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App account={account} />
+      <App account={account} onLogOut={logOut} />
     </MemoryRouter>,
   )
   return userEvent.setup()
 }
 
-const donor: Account = { name: 'Corner Cafe', roles: ['donor'] }
+const donor: Account = { name: 'Corner Cafe', role: 'donor' }
 
 function navigationLabels() {
-  return screen
-    .getAllByRole('listitem')
-    .map((item) => item.textContent)
+  const navigation = screen.getByRole('navigation', { name: 'Main' })
+  return within(navigation)
+    .getAllByRole('link')
+    .map((link) => link.textContent)
+}
+
+function accountButton() {
+  return screen.getByRole('button', { name: 'Corner Cafe (donor)' })
 }
 
 test('home page says what PlateForward does', () => {
@@ -38,31 +46,62 @@ test('logged out, there are no page links, menu, or account', () => {
   open('/')
 
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })
 
-test.each<[Role[], string[]]>([
-  [['donor'], ['Post food', 'Donations', 'Profile']],
-  [['recipient'], ['Offers', 'Deliveries', 'Volunteers', 'Profile']],
-  [['driver'], ['Find trips', 'Current trip', 'Past trips', 'Profile']],
-  [['admin'], ['Approvals', 'Problems', 'Metrics']],
-  [
-    ['recipient', 'driver'],
-    [
-      'Offers',
-      'Deliveries',
-      'Volunteers',
-      'Find trips',
-      'Current trip',
-      'Past trips',
-      'Profile',
-    ],
-  ],
-])('%s sees their own links', (roles, labels) => {
-  open('/', { name: 'Example', roles })
+test.each<[Role, string[]]>([
+  ['donor', ['Post food', 'Donations']],
+  ['recipient', ['Offers', 'Deliveries', 'Volunteers']],
+  ['driver', ['Find trips', 'Current trip', 'Past trips']],
+  ['admin', ['Approvals', 'Problems', 'Metrics']],
+])('%s sees their own links and account', (role, labels) => {
+  open('/', { name: 'Example', role })
 
   expect(navigationLabels()).toEqual(labels)
-  expect(screen.getByText(`Example (${roles.join(', ')})`)).toBeInTheDocument()
+  expect(
+    screen.getByRole('button', { name: `Example (${role})` }),
+  ).toBeInTheDocument()
+})
+
+test('the account menu opens Profile, then closes', async () => {
+  const user = open('/', donor)
+
+  await user.click(accountButton())
+  expect(accountButton()).toHaveAttribute('aria-expanded', 'true')
+
+  await user.click(screen.getByRole('link', { name: 'Profile' }))
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Profile' }),
+  ).toBeInTheDocument()
+  expect(accountButton()).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('the account menu can log out', async () => {
+  const user = open('/', donor)
+
+  await user.click(accountButton())
+  await user.click(screen.getByRole('button', { name: 'Log out' }))
+
+  expect(logOut).toHaveBeenCalledOnce()
+})
+
+test('the account menu closes with Escape, a click elsewhere, or tabbing away', async () => {
+  const user = open('/', donor)
+
+  accountButton().focus()
+  await user.keyboard('{Enter}')
+  await user.tab()
+  await user.keyboard('{Escape}')
+  expect(accountButton()).toHaveAttribute('aria-expanded', 'false')
+  expect(accountButton()).toHaveFocus()
+
+  await user.click(accountButton())
+  await user.click(screen.getByRole('main'))
+  expect(accountButton()).toHaveAttribute('aria-expanded', 'false')
+
+  await user.click(accountButton())
+  await user.tab({ shift: true })
+  expect(accountButton()).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('choosing a link opens that page, marks the link, and moves focus to it', async () => {
@@ -94,11 +133,11 @@ test('an unknown address says so and links home', async () => {
   ).toBeInTheDocument()
 })
 
-test('Tab reaches the skip link, name, menu, and page links in order', async () => {
+test('Tab reaches the skip link, name, menu, page links, and account in order', async () => {
   const user = open('/', donor)
   const reached: (string | null)[] = []
 
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     await user.tab()
     reached.push(document.activeElement!.textContent)
   }
@@ -109,7 +148,9 @@ test('Tab reaches the skip link, name, menu, and page links in order', async () 
     'Menu',
     'Post food',
     'Donations',
+    'Corner Cafe (donor)',
     'Profile',
+    'Log out',
   ])
 })
 
