@@ -5,6 +5,9 @@ import { expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import type { Account, Role } from './layout/navigation.ts'
 
+// These tests pass the account in, so nothing here should reach Supabase.
+vi.mock('./lib/supabase.ts', () => ({ supabase: {} }))
+
 const logOut = vi.fn()
 
 function open(path: string, account: Account | null = null) {
@@ -42,11 +45,43 @@ test('home page says what PlateForward does', () => {
   )
 })
 
-test('logged out, there are no page links, menu, or account', () => {
+test('logged out, the header only offers Log in and Sign up', () => {
   open('/')
 
-  expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  const navigation = screen.getByRole('navigation', { name: 'Account' })
+  const links = within(navigation).getAllByRole('link')
+  expect(links.map((link) => link.textContent)).toEqual(['Log in', 'Sign up'])
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
+test.each(['/offers', '/post-food', '/find-trips', '/approvals', '/profile'])(
+  'logged out, %s asks the person to log in',
+  (path) => {
+    open(path)
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Log in' }),
+    ).toBeInTheDocument()
+  },
+)
+
+test.each<[Role, string, string]>([
+  ['donor', '/offers', '/post-food'],
+  ['recipient', '/find-trips', '/offers'],
+  ['driver', '/post-food', '/find-trips'],
+  ['donor', '/approvals', '/post-food'],
+  ['admin', '/profile', '/approvals'],
+])("%s can't open %s", (role, path, firstPath) => {
+  open(path, { name: 'Example', role })
+
+  expect(
+    screen.getByRole('heading', { level: 1, name: "You can't open this page" }),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Go to your pages' })).toHaveAttribute(
+    'href',
+    firstPath,
+  )
 })
 
 test.each<[Role, string[]]>([

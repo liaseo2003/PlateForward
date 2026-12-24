@@ -31,7 +31,7 @@ Then open the address it prints, usually http://localhost:5173.
 
 ### Preview each role
 
-On your computer, a yellow **Preview as** box in the corner switches between made-up donor, recipient, driver, and admin accounts. It isn't included in the published site.
+On your computer, a yellow **Preview as** box in the corner switches between made-up donor, recipient, driver, and admin accounts. Choose **Real login** to sign up or log in for real, which needs the Supabase settings below. The box isn't included in the published site.
 
 ### Connect to Supabase
 

@@ -2,7 +2,7 @@ export type Role = 'donor' | 'recipient' | 'driver' | 'admin'
 
 /**
  * Who is logged in. Each login has one role.
- * `name` is the organization, or the person for drivers and admins.
+ * `name` is the person. Donors and recipients show their organization once #6 and #7 add it.
  */
 export type Account = { name: string; role: Role }
 
@@ -45,3 +45,14 @@ export const accountLinks: Record<Role, NavigationLink[]> = {
 }
 
 export const allLinks = [...Object.values(headerLinks).flat(), profile]
+
+/** Where someone lands after logging in. */
+export function firstPage(role: Role) {
+  return headerLinks[role][0].path
+}
+
+export function canOpen(role: Role, path: string) {
+  return [...headerLinks[role], ...accountLinks[role]].some(
+    (link) => link.path === path,
+  )
+}
