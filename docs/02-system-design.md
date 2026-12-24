@@ -79,7 +79,7 @@ erDiagram
 | `organization_reviews` | proof of eligibility, how it was checked, decision, reason, reviewer. Private |
 | `recipient_settings` | travel radius, weekly capacity, accepted foods, top needs, paused |
 | `organization_hours` | weekday, opening time, closing time. Pickup hours for donors, receiving hours for recipients |
-| `profiles` | name, admin flag |
+| `profiles` | name, role (donor, recipient, driver, or admin) |
 | `profile_contacts` | phone. Private |
 | `memberships` | person, organization, role (staff or volunteer), end date |
 | `drivers` | area, map location, travel radius, vehicle, availability, requirements confirmed, approval status |
@@ -94,6 +94,8 @@ erDiagram
 | `push_subscriptions` | person, device details |
 
 **Why contacts are a separate table:** Supabase's access rules hide whole rows, not single fields. Splitting out the address lets everyone see that a cafe is "4 miles away" while its street address stays hidden. The exact map location is kept there too, because it gives away the address. The database works out distances and shares only the result. A person's phone number is separate from their name for the same reason: a recipient can still see who delivered the food after the number is hidden.
+
+**One role per login:** a person chooses donor or recipient when they sign up, and the database creates their profile at that moment. It refuses any other role, so nobody can sign up as an admin. People can't change their own role.
 
 **One active hold and pickup per donation:** if a recipient cancels and another accepts, the old hold and pickup are marked released or canceled and new ones are added. This keeps the history.
 

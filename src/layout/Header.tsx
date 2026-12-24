@@ -24,6 +24,12 @@ export function Header({ account, onLogOut }: Props) {
         <Link className="header-name" to="/">
           PlateForward
         </Link>
+        {!account && (
+          <nav className="log-in-links" aria-label="Account">
+            <NavLink to="/log-in">Log in</NavLink>
+            <NavLink to="/sign-up">Sign up</NavLink>
+          </nav>
+        )}
         {account && (
           <>
             {/* Shown on phones only. Larger screens always show the links. */}

@@ -659,20 +659,20 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
-          is_admin: boolean
+          role: Database["public"]["Enums"]["account_role"]
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
           id: string
-          is_admin?: boolean
+          role: Database["public"]["Enums"]["account_role"]
         }
         Update: {
           created_at?: string
           full_name?: string
           id?: string
-          is_admin?: boolean
+          role?: Database["public"]["Enums"]["account_role"]
         }
         Relationships: []
       }
@@ -799,6 +799,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      account_role: "donor" | "recipient" | "driver" | "admin"
       donation_size: "small" | "medium" | "large"
       donation_status:
         | "posted"
@@ -958,6 +959,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_role: ["donor", "recipient", "driver", "admin"],
       donation_size: ["small", "medium", "large"],
       donation_status: [
         "posted",
